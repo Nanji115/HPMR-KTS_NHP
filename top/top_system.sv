@@ -9,8 +9,8 @@
 //           - Thanh ghi ngo ra LEDs 9-bit (led_reg -> LEDR[8:0])
 // =============================================================================
 module top_system #(
-    parameter string INIT_MIF = "inst_mem.mif",
-    parameter string INIT_MEM = "inst_mem.mem"
+    parameter INIT_MIF = "inst_mem.mif",
+    parameter INIT_MEM = "inst_mem.mem"
 ) (
     input  logic       clk,      // Clock 50 MHz (CLOCK_50)
     input  logic       resetn,   // Active-low Reset (KEY0)
