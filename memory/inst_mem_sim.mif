@@ -1,0 +1,39 @@
+-- =============================================================================
+-- File : inst_mem_sim.mif
+-- Mo ta: Phien ban rut ngan vong tre (delay = 2) + kiem tra them lenh st/ld
+--        voi RAM (dia chi 0x40, A8A7=00) de mo phong waveform nhanh chong.
+-- =============================================================================
+DEPTH = 128;
+WIDTH = 9;
+ADDRESS_RADIX = HEX;
+DATA_RADIX = BIN;
+
+CONTENT
+BEGIN
+    [18..7F] : 000000000;
+
+    00 : 001001000; %        mvi  R1, #1          // R1 = 1 %
+    01 : 000000001;
+    02 : 001010000; %        mvi  R2, #0          // R2 = 0 (bo dem) %
+    03 : 000000000;
+    04 : 001110000; %        mvi  R6, #001000000  // R6 = dia chi RAM 0x40 (A8A7=00) %
+    05 : 001000000;
+    06 : 001011000; % Loop:  mvi  R3, #010000000  // R3 = dia chi LEDs 0x80 (A8A7=01) %
+    07 : 010000000;
+    08 : 101010110; %        st   R2, [R6]        // Test ghi RAM: RAM[0x40] <- R2 %
+    09 : 100100110; %        ld   R4, [R6]        // Test doc RAM: R4 <- RAM[0x40] %
+    0A : 101100011; %        st   R4, [R3]        // Ghi R4 ra LEDs %
+    0B : 010010001; %        add  R2, R1          // R2 <- R2 + 1 %
+    0C : 001011000; %        mvi  R3, #2          // Tre vong ngoai = 2 (nhanh cho sim) %
+    0D : 000000010;
+    0E : 000101111; %        mv   R5, R7          // Luu dia chi Outer (0x0F) %
+    0F : 001100000; % Outer: mvi  R4, #2          // Tre vong trong = 2 %
+    10 : 000000010;
+    11 : 000000111; %        mv   R0, R7          // Luu dia chi Inner (0x12) %
+    12 : 011100001; % Inner: sub  R4, R1          // R4 <- R4 - 1 %
+    13 : 110111000; %        mvnz R7, R0          // Neu G != 0 quay lai Inner %
+    14 : 011011001; %        sub  R3, R1          // R3 <- R3 - 1 %
+    15 : 110111101; %        mvnz R7, R5          // Neu G != 0 quay lai Outer %
+    16 : 001111000; %        mvi  R7, #Loop       // Nhay ve Loop (0x06) %
+    17 : 000000110;
+END;

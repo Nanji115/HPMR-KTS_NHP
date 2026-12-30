@@ -1,0 +1,37 @@
+-- =============================================================================
+-- File : inst_mem.mif
+-- Mo ta: Chuong trinh dem hien thi tren LEDs (dung nguyen ban Hinh 3 - Lab 5)
+--        Dung cho tong hop Quartus Prime tren board FPGA 50 MHz.
+-- =============================================================================
+DEPTH = 128;
+WIDTH = 9;
+ADDRESS_RADIX = HEX;
+DATA_RADIX = BIN;
+
+CONTENT
+BEGIN
+    % Khoi tao toan bo o nho con lai ve 0 %
+    [14..7F] : 000000000;
+
+    % Chuong trinh dem trong thanh ghi R2 va xuat ra thanh ghi LEDs (dia chi 0x80) %
+    00 : 001001000; %        mvi  R1, #1          // R1 = 1 %
+    01 : 000000001;
+    02 : 001010000; %        mvi  R2, #0          // R2 = bo dem hien thi LEDs %
+    03 : 000000000;
+    04 : 001011000; % Loop:  mvi  R3, #010000000  // R3 = dia chi thanh ghi LEDs (A8A7=01) %
+    05 : 010000000;
+    06 : 101010011; %        st   R2, [R3]        // Ghi R2 ra LEDs %
+    07 : 010010001; %        add  R2, R1          // Tang bo dem R2 them 1 %
+    08 : 001011000; %        mvi  R3, #111111111  // Gia tri tre vong ngoai (511) %
+    09 : 111111111;
+    0A : 000101111; %        mv   R5, R7          // Luu dia chi lenh Outer (0x0B) %
+    0B : 001100000; % Outer: mvi  R4, #111111111  // Gia tri tre vong trong (511) %
+    0C : 111111111;
+    0D : 000000111; %        mv   R0, R7          // Luu dia chi lenh Inner (0x0E) %
+    0E : 011100001; % Inner: sub  R4, R1          // Giam bien tre vong trong %
+    0F : 110111000; %        mvnz R7, R0          // Neu R4 != 0 (G != 0) quay lai Inner %
+    10 : 011011001; %        sub  R3, R1          // Giam bien tre vong ngoai %
+    11 : 110111101; %        mvnz R7, R5          // Neu R3 != 0 (G != 0) quay lai Outer %
+    12 : 001111000; %        mvi  R7, #Loop       // Nhay ve Loop (0x04) %
+    13 : 000000100;
+END;
